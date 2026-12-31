@@ -79,7 +79,7 @@ Run `mvn compile`. UTAM creates the `RowMenu` class from `rowMenu.utam.json`.
 
 ### 3. Use it in a page class
 
-Load the page object and call its action, as in [`NewAccountPage.java`](src/test/java/pages/NewAccountPage.java):
+Load the page object and call its action, as in [`AccountPage.java`](src/test/java/pages/AccountPage.java):
 
 ```java
 loader.load(RowMenu.class).chooseDelete();
@@ -94,11 +94,9 @@ Extend `BaseTest`, which logs in for you, as in [`AccountTest.java`](src/test/ja
 ```java
 @Test
 public void createAccount() {
-    String accountName = "Demo Account " + System.currentTimeMillis();
-    new NewAccountPage(driver, loader)
-            .open()
-            .create(accountName);
-    Assert.assertTrue(driver.getTitle().contains(accountName));
+    accountPage.open().create(accountName);
+
+    Assert.assertTrue(driver.getTitle().contains(accountName)); // the account page is open
 }
 ```
 

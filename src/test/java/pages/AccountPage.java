@@ -18,24 +18,24 @@ import utam.lightning.pageobjects.Tabset;
 import java.util.List;
 import org.openqa.selenium.TimeoutException;
 import utam.accounts.pageobjects.RowMenu;               // yours: the dropdown menu
-import utam.force.pageobjects.ModalActionContainer;     // the confirmation window's buttons
+import utam.force.pageobjects.ActionLink;               // the New button
+import utam.force.pageobjects.ModalActionContainer;    // the confirmation window's buttons
 import utam.force.pageobjects.VirtualAction;            // the arrow
 import utam.lightning.pageobjects.Datatable;            // the table
 import utam.lists.pageobjects.ListViewRowLevelAction;   // the last cell in a row
 import utam.lists.pageobjects.ObjectHome;               // the whole list page
 
-public class NewAccountPage {
+public class AccountPage {
 
-    // The end of the New Account address
-    private static final String ACCOUNTS = "/lightning/o/Account/list?filterName=__Recent";   // the Accounts page
-    private static final String NEW_ACCOUNT = "/lightning/o/Account/new"; // the New Account window
+    // The end of the Accounts page address (the Recently Viewed list)
+    private static final String ACCOUNTS = "/lightning/o/Account/list?filterName=__Recent";
 
     private final WebDriver driver;
     private final UtamLoader loader;
     private final WebDriverWait wait;
 
     // Receives Chrome and UTAM from the test
-    public NewAccountPage(WebDriver driver, UtamLoader loader) {
+    public AccountPage(WebDriver driver, UtamLoader loader) {
         this.driver = driver;
         this.loader = loader;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(60));
@@ -43,20 +43,21 @@ public class NewAccountPage {
     }
 
     // Opens the Accounts page, then the New Account window
-    public NewAccountPage open() {
+    public AccountPage open() {
         goTo(ACCOUNTS);
-        waitForNewButton(); // the Accounts page is ready
-        goTo(NEW_ACCOUNT);
+        clickNew();
         return this;
     }
 
-    // Waits until the "New" button is visible on the Accounts page
-    private void waitForNewButton() {
+    // Waits until the "New" button is visible, then clicks it
+    private void clickNew() {
         ObjectHome accountsPage = loader.load(ObjectHome.class);
-        accountsPage.waitFor(
-                () -> accountsPage.getListViewManager().getCommonListInternal().getHeader()
-                        .getAuraActionsContainer().getActionLink("New").isVisible(),
-                "The New button did not appear");
+        ActionLink newButton = accountsPage.waitFor(() -> {
+            ActionLink button = accountsPage.getListViewManager().getCommonListInternal().getHeader()
+                    .getAuraActionsContainer().getActionLink("New");
+            return button.isVisible() ? button : null; // not visible yet: try again
+        }, "The New button did not appear");
+        newButton.click();
     }
 
     // Opens a page in your org, even if the browser is in Setup now
@@ -65,13 +66,18 @@ public class NewAccountPage {
         driver.get(URI.create(url).resolve(path).toString());
     }
 
-    // Creates an account
+    // Fills in the New Account window and saves it
     public void create(String accountName) {
-        typeNameAndSave(accountName);
-        wait.until(ExpectedConditions.urlContains("/lightning/r"));
-        wait.until(ExpectedConditions.titleContains(accountName));
+        RecordActionWrapper window = loader.load(RecordActionWrapper.class); // wait for the window
+        BaseRecordForm form = wait.until(d -> window.getRecordForm());       // wait for the form
+
+        findField(form, "Account Name").getTextInput().setText(accountName); // type the name
+        form.clickFooterButton("Save");                                      // click Save
+        window.waitForAbsence();                                             // the window closes
+        wait.until(ExpectedConditions.titleContains(accountName));           // the new account opens
     }
 
+    // Changes the name of the account that is open
     public void editName(String newName) {
         // Open the Details tab
         Tabset tabs = wait.until(d -> loader.load(RecordHomeFlexipage2.class).getTabset());
@@ -113,7 +119,6 @@ public class NewAccountPage {
         return findRow(accountName) > 0;
     }
 
-    // Clicks the arrow in the account's row. Returns false if the row isn't there yet
     // Opens the menu in the account's row, clicking again if it doesn't open
     private void openRowMenu(String accountName) {
         wait.until(d -> isInList(accountName)); // the row is there
@@ -158,15 +163,6 @@ public class NewAccountPage {
     private Datatable getTable() {
         return loader.load(ObjectHome.class).getListViewManager().getCommonListInternal()
                 .getDisplayManager().getDisplay().getDisplayGrid().getDatatable();
-    }
-
-    private void typeNameAndSave(String accountName) {
-        RecordActionWrapper window = loader.load(RecordActionWrapper.class); // wait for the window
-        BaseRecordForm form = wait.until(d -> window.getRecordForm());       // wait for the form
-
-        findField(form, "Account Name").getTextInput().setText(accountName); // replace the name
-        form.clickFooterButton("Save");                                      // click Save
-        window.waitForAbsence();                                             // the window closes
     }
 
     // Goes through the form's fields and returns the one with this label

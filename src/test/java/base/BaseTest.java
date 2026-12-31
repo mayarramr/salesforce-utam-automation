@@ -87,8 +87,8 @@ public abstract class BaseTest {
         return new WebDriverWait(driver, Duration.ofSeconds(seconds));
     }
 
-    //    @AfterClass(alwaysRun = true) // runs at the end, even if a test failed
-    //    public void tearDown() {
-    //        if (driver != null) driver.quit(); // close Chrome
-    //    }
+    @AfterClass(alwaysRun = true) // runs at the end, even if a test failed
+    public void tearDown() {
+        if (driver != null) driver.quit(); // close Chrome
+    }
 }
