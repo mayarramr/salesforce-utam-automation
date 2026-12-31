@@ -1,0 +1,13 @@
+{
+  "module": "demo",
+  "pageObjectsRootDir": "/src/main/resources/utam",
+  "pageObjectsFilesMask": "(.*)\\.utam\\.json$",
+  "pageObjectsOutputDir": "/src/main/java",
+  "resourcesOutputDir": "/src/main/resources",
+  "unitTestsOutputDir": "/src/test/java",
+  "unitTestsRunner": "NONE",
+  "namespaces": [
+    { "typeMatch": "utam-login", "pathMatch": ".*/login" },
+    { "typeMatch": "utam-accounts", "pathMatch": ".*/accounts" }
+  ]
+}

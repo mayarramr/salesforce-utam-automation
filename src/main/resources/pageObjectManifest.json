@@ -1,0 +1,8 @@
+{
+  "pageObjects" : [
+    "utam\\accounts\\rowMenu.utam.json",
+    "utam\\login\\passwordPage.utam.json",
+    "utam\\login\\usernamePage.utam.json",
+    "utam\\login\\verifyCodePage.utam.json"
+  ]
+}

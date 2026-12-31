@@ -1,0 +1,8 @@
+{
+  "root": true,
+  "selector": { "css": "body:has(#emc, #smc, #tc)" },
+  "elements": [
+    { "name": "codeInput", "type": "editable", "selector": { "css": "#emc, #smc, #tc" }, "public": true },
+    { "name": "verifyButton", "type": "clickable", "selector": { "css": "#save" }, "public": true }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "root": true,
+  "selector": { "css": "body:has(input[type='email'])" },
+  "elements": [
+    { "name": "username", "type": "editable", "selector": { "css": "input[type='email']" } },
+    {
+      "name": "loginButton",
+      "type": "clickable",
+      "selector": { "css": "#Login, input[type='submit'], button[type='submit']", "returnAll": true },
+      "filter": { "apply": "isVisible", "matcher": { "type": "isTrue" }, "findFirst": true }
+    }
+  ],
+  "methods": [
+    {
+      "name": "submitUsername",
+      "description": "Types the username and clicks Log In",
+      "compose": [
+        { "element": "username", "apply": "waitForVisible" },
+        { "element": "username", "apply": "clearAndType", "args": [{ "name": "usernameText", "type": "string", "description": "Salesforce username" }] },
+        { "element": "loginButton", "apply": "click" }
+      ]
+    }
+  ]
+}

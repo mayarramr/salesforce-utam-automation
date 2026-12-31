@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- The project's name and version -->
+    <groupId>com.demo</groupId>
+    <artifactId>utam-accounts</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <properties>
+        <!-- Java version and text encoding -->
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Written once here, used twice below -->
+        <utam.version>4.0.8</utam.version>
+    </properties>
+
+    <dependencies>
+        <!-- UTAM itself -->
+        <dependency>
+            <groupId>com.salesforce.utam</groupId>
+            <artifactId>utam-core</artifactId>
+            <version>${utam.version}</version>
+        </dependency>
+        <!-- Salesforce's ready-made page objects -->
+        <dependency>
+            <groupId>com.salesforce.utam</groupId>
+            <artifactId>salesforce-pageobjects</artifactId>
+            <version>12.0.0</version>
+        </dependency>
+        <!-- Controls the browser -->
+        <dependency>
+            <groupId>org.seleniumhq.selenium</groupId>
+            <artifactId>selenium-java</artifactId>
+            <version>4.21.0</version>
+        </dependency>
+        <!-- Runs the tests -->
+        <dependency>
+            <groupId>org.testng</groupId>
+            <artifactId>testng</artifactId>
+            <version>7.11.0</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Runs the UTAM compiler: turns JSON into Java -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>1.1</version>
+                <executions>
+                    <execution>
+                        <id>generate-page-objects</id>
+                        <!-- Runs before your Java is compiled -->
+                        <phase>generate-sources</phase>
+                        <goals><goal>java</goal></goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <includeProjectDependencies>false</includeProjectDependencies>
+                    <includePluginDependencies>true</includePluginDependencies>
+                    <executableDependency>
+                        <groupId>com.salesforce.utam</groupId>
+                        <artifactId>utam-compiler</artifactId>
+                    </executableDependency>
+                    <!-- The compiler's starting class -->
+                    <mainClass>utam.compiler.EntryPoint</mainClass>
+                    <arguments>
+                        <!-- Where its settings are -->
+                        <argument>--config</argument>
+                        <argument>${basedir}/src/main/resources/compiler.config.json</argument>
+                        <!-- The project folder -->
+                        <argument>--compilerRoot</argument>
+                        <argument>${basedir}</argument>
+                    </arguments>
+                </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>com.salesforce.utam</groupId>
+                        <artifactId>utam-compiler</artifactId>
+                        <version>${utam.version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+        </plugins>
+    </build>
+</project>

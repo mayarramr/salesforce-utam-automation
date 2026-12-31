@@ -1,0 +1,18 @@
+{
+  "description": "The menu that opens from the arrow at the end of a list row",
+  "root": true,
+  "selector": { "css": ".actionMenu.popupTargetContainer:has(a[title='Delete'])" },
+  "elements": [
+    { "name": "deleteItem", "type": "clickable", "selector": { "css": "a[title='Delete']" } }
+  ],
+  "methods": [
+    {
+      "name": "chooseDelete",
+      "description": "Waits for the menu to open and clicks Delete",
+      "compose": [
+        { "element": "deleteItem", "apply": "waitForVisible" },
+        { "element": "deleteItem", "apply": "click" }
+      ]
+    }
+  ]
+}
