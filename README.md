@@ -100,6 +100,24 @@ public void createAccount() {
 }
 ```
 
+## Working with shadow DOM
+
+Many Salesforce components hide their HTML inside a **shadow root**, where a normal selector can't find it. To check, right-click the element in Chrome and choose **Inspect**. If you see `#shadow-root` between the component and your element, put the element inside `shadow` in the JSON:
+
+```json
+{
+  "root": true,
+  "selector": { "css": "my-component" },
+  "shadow": {
+    "elements": [
+      { "name": "saveButton", "type": "clickable", "selector": { "css": "button[name='save']" }, "public": true }
+    ]
+  }
+}
+```
+
+This is a general example, so replace `my-component` and the button with your own. Salesforce's ready-made page objects already handle shadow DOM for you.
+
 ## Learn more
 
 - [UTAM documentation](https://utam.dev)
